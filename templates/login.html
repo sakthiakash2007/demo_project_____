@@ -1,1 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EXPIRYWISE — Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { g: '#006837', lime: '#C2F275', org: '#FF963D', ivory: '#F8FAF5', ink: '#202923', red: '#BA1A1A' },
+          fontFamily: { sans: ['"Instrument Sans"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: radial-gradient(circle at 20% 20%, #eef9df 0%, #F8FAF5 48%, #e4f3d3 100%);
+    }
+    @keyframes dropFromTop {
+      0% { transform: translateY(-160px) scale(0.75); opacity: 0; }
+      65% { transform: translateY(10px) scale(1.03); opacity: 1; }
+      82% { transform: translateY(-4px) scale(0.99); }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    .logo-drop {
+      animation: dropFromTop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 16px 24px rgba(15, 35, 25, 0.22));
+    }
+    .food-stage { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .food-3d { position: absolute; user-select: none; filter: drop-shadow(0 22px 24px rgba(20, 45, 30, 0.2)); animation: drift3d ease-in-out infinite alternate; }
+    .food-3d.far { opacity: 0.4; filter: blur(1.5px); }
+    .food-3d.mid { opacity: 0.75; }
+    .food-3d.near { opacity: 0.9; }
+    @keyframes drift3d {
+      0% { transform: translate3d(0, 0, 0) rotate(-10deg) scale(0.96); }
+      100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(12deg) scale(1.04); }
+    }
+  </style>
+</head>
+<body class="text-ink font-sans min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden">
 
+  <div id="food-stage" class="food-stage" aria-hidden="true"></div>
+
+  <div class="relative z-10 w-full max-w-[415px] bg-white/92 backdrop-blur-xl rounded-[32px] p-6 shadow-[0_24px_60px_-15px_rgba(0,45,25,0.22)] border border-white flex flex-col gap-4">
+
+    <!-- Top-to-Bottom Animated Custom 3D App Logo -->
+    <div class="flex flex-col items-center text-center gap-1.5">
+      <div class="logo-drop w-24 h-24">
+        <svg viewBox="0 0 200 200" class="w-full h-full">
+          <defs>
+            <linearGradient id="bgSquircle" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFF5D6"/>
+              <stop offset="100%" stop-color="#F5DFAB"/>
+            </linearGradient>
+            <linearGradient id="packGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F7B348"/>
+              <stop offset="100%" stop-color="#D9821E"/>
+            </linearGradient>
+            <linearGradient id="calTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D95D39"/>
+              <stop offset="100%" stop-color="#B84322"/>
+            </linearGradient>
+            <linearGradient id="greenBadge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5B8C4A"/>
+              <stop offset="100%" stop-color="#3E6B32"/>
+            </linearGradient>
+          </defs>
+          <rect x="10" y="10" width="180" height="180" rx="44" fill="url(#bgSquircle)"/>
+          <g transform="translate(86, 30) rotate(5)">
+            <rect x="0" y="10" width="84" height="92" rx="14" fill="#F8EED8" stroke="#E0CFAF" stroke-width="2"/>
+            <path d="M0 24a14 14 0 0 1 14-14h56a14 14 0 0 1 14 14v12H0V24Z" fill="url(#calTop)"/>
+            <rect x="18" y="0" width="10" height="20" rx="5" fill="#4A4A4A"/>
+            <rect x="56" y="0" width="10" height="20" rx="5" fill="#4A4A4A"/>
+            <rect x="12" y="44" width="14" height="14" rx="3" fill="#E6D5B8"/>
+            <rect x="34" y="44" width="14" height="14" rx="3" fill="#E6D5B8"/>
+            <rect x="56" y="44" width="14" height="14" rx="3" fill="#E6D5B8"/>
+            <rect x="12" y="66" width="14" height="14" rx="3" fill="#E6D5B8"/>
+            <rect x="34" y="66" width="14" height="14" rx="3" fill="#E6D5B8"/>
+            <rect x="56" y="66" width="14" height="14" rx="3" fill="#D95D39"/>
+          </g>
+          <g transform="translate(26, 48) rotate(-3)">
+            <rect x="0" y="0" width="88" height="122" rx="10" fill="url(#packGold)"/>
+            <line x1="4" y1="8" x2="84" y2="8" stroke="#B96810" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="4" y1="114" x2="84" y2="114" stroke="#B96810" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="34" cy="42" r="14" fill="#FAD275" stroke="#D98B26" stroke-width="1.5"/>
+            <ellipse cx="52" cy="40" rx="16" ry="11" transform="rotate(-25 52 40)" fill="#FFE08A" stroke="#D98B26" stroke-width="1.5"/>
+            <path d="M52 62c8-8 20-8 24-4-4 8-14 12-24 4Z" fill="#4E7D3B"/>
+            <rect x="14" y="72" width="60" height="28" rx="6" fill="#F8EED8"/>
+            <g fill="#3B332B">
+              <rect x="20" y="77" width="3" height="18"/><rect x="26" y="77" width="2" height="18"/>
+              <rect x="31" y="77" width="4" height="18"/><rect x="38" y="77" width="2" height="18"/>
+              <rect x="43" y="77" width="3" height="18"/><rect x="49" y="77" width="2" height="18"/>
+              <rect x="54" y="77" width="4" height="18"/><rect x="61" y="77" width="2" height="18"/>
+              <rect x="66" y="77" width="3" height="18"/>
+            </g>
+          </g>
+          <g transform="translate(142, 138)">
+            <circle cx="0" cy="0" r="36" fill="url(#greenBadge)" stroke="#E6F0DC" stroke-width="2"/>
+            <path d="M-14 -16v10a5 5 0 0 0 10 0v-10M-11 -16v10M-7 -16v10M-9 -1v18" stroke="#F8EED8" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <ellipse cx="11" cy="-10" rx="6" ry="8" fill="#F8EED8"/>
+            <path d="M11 -2v19" stroke="#F8EED8" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <span class="px-3 py-0.5 rounded-full bg-lime text-ink text-xs font-bold tracking-widest uppercase">EXPIRYWISE</span>
+      <h1 class="text-xl font-bold">Smart Food Expiry &amp; Safety</h1>
+      <p class="text-xs text-black/60">Choose any sign-in method below</p>
+    </div>
+
+    <!-- 3 Colorful One-Tap Social / Email Sign-In Buttons -->
+    <div class="flex flex-col gap-2.5">
+      <!-- 1. Sign in with Email (Emerald Green) -->
+      <button type="button" onclick="openQuickProvider('email')"
+        class="w-full rounded-2xl bg-gradient-to-r from-[#007a40] to-[#00522b] text-white py-3 px-4 font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2.5 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+        </svg>
+        <span>Sign in with Email</span>
+      </button>
+
+      <!-- 2. Sign in with Google (Warm Sunset / Multi-Color Google Button) -->
+      <button type="button" onclick="openQuickProvider('google')"
+        class="w-full rounded-2xl bg-gradient-to-r from-[#EA4335] via-[#F9AB00] to-[#34A853] text-white py-3 px-4 font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2.5 cursor-pointer">
+        <span class="w-5 h-5 rounded-full bg-white text-[#4285F4] font-extrabold text-xs flex items-center justify-center">G</span>
+        <span class="drop-shadow-xs">Sign in with Google</span>
+      </button>
+
+      <!-- 3. Sign in with Twitter (Vibrant Sky Blue #1DA1F2) -->
+      <button type="button" onclick="openQuickProvider('twitter')"
+        class="w-full rounded-2xl bg-[#1DA1F2] text-white py-3 px-4 font-semibold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2.5 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+        </svg>
+        <span>Sign in with Twitter</span>
+      </button>
+    </div>
+
+    <!-- Quick Provider Input Box (Appears when clicking Email / Google / Twitter above) -->
+    <div id="quick-box" class="hidden flex-col gap-2 bg-ivory p-3.5 rounded-2xl border border-black/10">
+      <label id="quick-label" class="text-xs font-bold text-ink">Enter your Google Email</label>
+      <div class="flex gap-2">
+        <input id="quick-input" type="text" placeholder="you@gmail.com"
+          class="flex-1 rounded-xl border-black/15 bg-white px-3 py-2 text-sm focus:border-g focus:ring-g">
+        <button id="quick-go-btn" type="button" onclick="submitQuickProvider()"
+          class="px-4 py-2 rounded-xl bg-g text-white text-xs font-bold cursor-pointer">
+          Continue →
+        </button>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-2 text-[11px] font-semibold text-black/45 uppercase">
+      <span class="flex-1 h-px bg-black/10"></span>
+      <span>Or Phone OTP (A–Z Countries) / Password</span>
+      <span class="flex-1 h-px bg-black/10"></span>
+    </div>
+
+    <!-- Phone OTP vs Manual Password Tabs -->
+    <div class="grid grid-cols-2 bg-ivory p-1 rounded-full border border-black/10">
+      <button id="mode-otp" type="button" onclick="switchLoginType('otp')"
+        class="py-1.5 rounded-full text-xs font-bold bg-g text-white transition cursor-pointer">
+        📱 Phone OTP (A–Z)
+      </button>
+      <button id="mode-manual" type="button" onclick="switchLoginType('manual')"
+        class="py-1.5 rounded-full text-xs font-bold text-black/65 transition cursor-pointer">
+        🔐 Email &amp; Password
+      </button>
+    </div>
+
+    <!-- Phone Number + A to Z Countries + OTP -->
+    <div id="otp-section" class="flex flex-col gap-2.5">
+      <select id="country-select" class="rounded-2xl border-black/15 bg-white px-3 py-2 text-xs font-medium focus:border-g focus:ring-g"></select>
+
+      <div class="flex gap-2">
+        <input id="otp-identifier" type="tel" placeholder="Enter phone number"
+          class="flex-1 rounded-2xl border-black/15 bg-white px-3.5 py-2.5 text-sm focus:border-g focus:ring-g">
+        <button id="send-otp-btn" type="button" onclick="requestOtp()"
+          class="px-4 py-2.5 rounded-2xl bg-org text-ink text-xs font-bold whitespace-nowrap hover:opacity-95 cursor-pointer">
+          Get OTP
+        </button>
+      </div>
+
+      <div id="otp-banner" class="hidden rounded-2xl bg-lime/60 border border-g/25 p-2.5 text-xs text-ink">
+        <p id="otp-status-text" class="font-semibold"></p>
+        <p class="mt-1">Your OTP Code: <span id="otp-code-display" class="font-mono font-bold text-sm bg-white px-2 py-0.5 rounded-lg border border-black/15"></span></p>
+      </div>
+
+      <div id="otp-verify-box" class="hidden flex-col gap-2">
+        <input id="otp-input" type="text" maxlength="6" placeholder="Enter 6-digit OTP"
+          class="rounded-2xl border-black/15 bg-white px-4 py-2 text-center tracking-[0.35em] font-mono text-base font-bold">
+        <button id="verify-otp-btn" type="button" onclick="verifyOtp()"
+          class="w-full rounded-full bg-g text-white py-2.5 font-semibold text-sm shadow-sm cursor-pointer">
+          Verify OTP &amp; Enter App →
+        </button>
+      </div>
+    </div>
+
+    <!-- Manual Email + Password Form -->
+    <form id="manual-section" novalidate class="hidden flex-col gap-2.5">
+      <div class="flex gap-2 text-xs font-semibold">
+        <button id="sub-signin" type="button" onclick="setManualSub('login')" class="px-3 py-1 rounded-full bg-lime text-ink cursor-pointer">Sign In</button>
+        <button id="sub-signup" type="button" onclick="setManualSub('register')" class="px-3 py-1 rounded-full bg-ivory text-black/65 cursor-pointer">Create Account</button>
+      </div>
+
+      <div id="name-wrap" class="hidden">
+        <input id="full_name" type="text" placeholder="Full Name (e.g., Sakthi Akash)" class="w-full rounded-2xl border-black/15 bg-white px-3.5 py-2 text-sm">
+      </div>
+      <input id="email" type="email" placeholder="Email Address" class="rounded-2xl border-black/15 bg-white px-3.5 py-2 text-sm">
+      <input id="password" type="password" placeholder="Password (8+ characters)" class="rounded-2xl border-black/15 bg-white px-3.5 py-2 text-sm">
+
+      <button type="submit" class="w-full rounded-full bg-g text-white py-2.5 font-semibold text-sm shadow-sm cursor-pointer">
+        <span id="manual-cta">Sign In with Email</span>
+      </button>
+    </form>
+
+    <p id="auth-error" class="hidden text-xs font-semibold text-red bg-red/10 px-3 py-2 rounded-xl"></p>
+
+  </div>
+
+  <script>
+    // Complete A to Z Countries with International Dial Codes
+    const COUNTRIES_AZ = [
+      ["Afghanistan", "+93"], ["Albania", "+355"], ["Algeria", "+213"], ["Andorra", "+376"], ["Angola", "+244"],
+      ["Antigua and Barbuda", "+1-268"], ["Argentina", "+54"], ["Armenia", "+374"], ["Australia", "+61"], ["Austria", "+43"],
+      ["Azerbaijan", "+994"], ["Bahamas", "+1-242"], ["Bahrain", "+973"], ["Bangladesh", "+880"], ["Barbados", "+1-246"],
+      ["Belarus", "+375"], ["Belgium", "+32"], ["Belize", "+501"], ["Benin", "+229"], ["Bhutan", "+975"],
+      ["Bolivia", "+591"], ["Bosnia and Herzegovina", "+387"], ["Botswana", "+267"], ["Brazil", "+55"], ["Brunei", "+673"],
+      ["Bulgaria", "+359"], ["Burkina Faso", "+226"], ["Burundi", "+257"], ["Cabo Verde", "+238"], ["Cambodia", "+855"],
+      ["Cameroon", "+237"], ["Canada", "+1"], ["Central African Republic", "+236"], ["Chad", "+235"], ["Chile", "+56"],
+      ["China", "+86"], ["Colombia", "+57"], ["Comoros", "+269"], ["Congo", "+242"], ["Costa Rica", "+506"],
+      ["Croatia", "+385"], ["Cuba", "+53"], ["Cyprus", "+357"], ["Czech Republic", "+420"], ["Denmark", "+45"],
+      ["Djibouti", "+253"], ["Dominica", "+1-767"], ["Dominican Republic", "+1-809"], ["Ecuador", "+593"], ["Egypt", "+20"],
+      ["El Salvador", "+503"], ["Equatorial Guinea", "+240"], ["Eritrea", "+291"], ["Estonia", "+372"], ["Eswatini", "+268"],
+      ["Ethiopia", "+251"], ["Fiji", "+679"], ["Finland", "+358"], ["France", "+33"], ["Gabon", "+241"],
+      ["Gambia", "+220"], ["Georgia", "+995"], ["Germany", "+49"], ["Ghana", "+233"], ["Greece", "+30"],
+      ["Grenada", "+1-473"], ["Guatemala", "+502"], ["Guinea", "+224"], ["Guinea-Bissau", "+245"], ["Guyana", "+592"],
+      ["Haiti", "+509"], ["Honduras", "+504"], ["Hong Kong", "+852"], ["Hungary", "+36"], ["Iceland", "+354"],
+      ["India", "+91"], ["Indonesia", "+62"], ["Iran", "+98"], ["Iraq", "+964"], ["Ireland", "+353"],
+      ["Israel", "+972"], ["Italy", "+39"], ["Jamaica", "+1-876"], ["Japan", "+81"], ["Jordan", "+962"],
+      ["Kazakhstan", "+7"], ["Kenya", "+254"], ["Kiribati", "+686"], ["Kuwait", "+965"], ["Kyrgyzstan", "+996"],
+      ["Laos", "+856"], ["Latvia", "+371"], ["Lebanon", "+961"], ["Lesotho", "+266"], ["Liberia", "+231"],
+      ["Libya", "+218"], ["Liechtenstein", "+423"], ["Lithuania", "+370"], ["Luxembourg", "+352"], ["Madagascar", "+261"],
+      ["Malawi", "+265"], ["Malaysia", "+60"], ["Maldives", "+960"], ["Mali", "+223"], ["Malta", "+356"],
+      ["Marshall Islands", "+692"], ["Mauritania", "+222"], ["Mauritius", "+230"], ["Mexico", "+52"], ["Micronesia", "+691"],
+      ["Moldova", "+373"], ["Monaco", "+377"], ["Mongolia", "+976"], ["Montenegro", "+382"], ["Morocco", "+212"],
+      ["Mozambique", "+258"], ["Myanmar", "+95"], ["Namibia", "+264"], ["Nauru", "+674"], ["Nepal", "+977"],
+      ["Netherlands", "+31"], ["New Zealand", "+64"], ["Nicaragua", "+505"], ["Niger", "+227"], ["Nigeria", "+234"],
+      ["North Korea", "+850"], ["North Macedonia", "+389"], ["Norway", "+47"], ["Oman", "+968"], ["Pakistan", "+92"],
+      ["Palau", "+680"], ["Palestine", "+970"], ["Panama", "+507"], ["Papua New Guinea", "+675"], ["Paraguay", "+595"],
+      ["Peru", "+51"], ["Philippines", "+63"], ["Poland", "+48"], ["Portugal", "+351"], ["Qatar", "+974"],
+      ["Romania", "+40"], ["Russia", "+7"], ["Rwanda", "+250"], ["Saint Kitts and Nevis", "+1-869"], ["Saint Lucia", "+1-758"],
+      ["Samoa", "+685"], ["San Marino", "+378"], ["Saudi Arabia", "+966"], ["Senegal", "+221"], ["Serbia", "+381"],
+      ["Seychelles", "+248"], ["Sierra Leone", "+232"], ["Singapore", "+65"], ["Slovakia", "+421"], ["Slovenia", "+386"],
+      ["Solomon Islands", "+677"], ["Somalia", "+252"], ["South Africa", "+27"], ["South Korea", "+82"], ["South Sudan", "+211"],
+      ["Spain", "+34"], ["Sri Lanka", "+94"], ["Sudan", "+249"], ["Suriname", "+597"], ["Sweden", "+46"],
+      ["Switzerland", "+41"], ["Syria", "+963"], ["Taiwan", "+886"], ["Tajikistan", "+992"], ["Tanzania", "+255"],
+      ["Thailand", "+66"], ["Timor-Leste", "+670"], ["Togo", "+228"], ["Tonga", "+676"], ["Trinidad and Tobago", "+1-868"],
+      ["Tunisia", "+216"], ["Turkey", "+90"], ["Turkmenistan", "+993"], ["Tuvalu", "+688"], ["Uganda", "+256"],
+      ["Ukraine", "+380"], ["United Arab Emirates", "+971"], ["United Kingdom", "+44"], ["United States", "+1"], ["Uruguay", "+598"],
+      ["Uzbekistan", "+998"], ["Vanuatu", "+678"], ["Vatican City", "+379"], ["Venezuela", "+58"], ["Vietnam", "+84"],
+      ["Yemen", "+967"], ["Zambia", "+260"], ["Zimbabwe", "+263"]
+    ];
+
+    const countrySelect = document.getElementById('country-select');
+    COUNTRIES_AZ.forEach(([name, code]) => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = `${name} (${code})`;
+      if (name === 'India') opt.selected = true;
+      countrySelect.appendChild(opt);
+    });
+
+    // Large 3D Floating Foods Background
+    const ITEMS_3D = [
+      { emoji: '🥑', top: '4%',  left: '4%',  size: '130px', depth: 'near', dur: '7s',  dx: '26px',  dy: '22px' },
+      { emoji: '🥦', top: '8%',  left: '74%', size: '140px', depth: 'near', dur: '8.5s',dx: '-28px', dy: '24px' },
+      { emoji: '🍎', top: '66%', left: '3%',  size: '135px', depth: 'near', dur: '7.8s',dx: '24px',  dy: '-26px' },
+      { emoji: '🥐', top: '70%', left: '76%', size: '130px', depth: 'near', dur: '8.2s',dx: '-24px', dy: '-22px' },
+      { emoji: '🥕', top: '34%', left: '2%',  size: '115px', depth: 'mid',  dur: '9s',  dx: '20px',  dy: '28px' },
+      { emoji: '🍊', top: '38%', left: '82%', size: '120px', depth: 'mid',  dur: '8.8s',dx: '-22px', dy: '-20px' }
+    ];
+    const stage = document.getElementById('food-stage');
+    ITEMS_3D.forEach((item, idx) => {
+      const el = document.createElement('div');
+      el.className = `food-3d ${item.depth}`;
+      el.textContent = item.emoji;
+      el.style.top = item.top; el.style.left = item.left; el.style.fontSize = item.size;
+      el.style.animationDuration = item.dur; el.style.animationDelay = (-idx * 0.7) + 's';
+      el.style.setProperty('--dx', item.dx); el.style.setProperty('--dy', item.dy);
+      stage.appendChild(el);
+    });
+
+    function showError(msg) {
+      const box = document.getElementById('auth-error');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+    function hideError() {
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    // Colorful Social / Email Quick Sign-In Handlers
+    let activeProvider = 'email';
+    function openQuickProvider(provider) {
+      activeProvider = provider;
+      hideError();
+      const box = document.getElementById('quick-box');
+      const label = document.getElementById('quick-label');
+      const input = document.getElementById('quick-input');
+
+      const cfg = {
+        email:   { lbl: 'Sign in with Email', ph: 'sakthi@example.com' },
+        google:  { lbl: 'Continue with Google Account', ph: 'sakthi@gmail.com' },
+        twitter: { lbl: 'Continue with Twitter (X) Handle', ph: '@sakthi_akash' }
+      }[provider];
+
+      label.textContent = cfg.lbl;
+      input.placeholder = cfg.ph;
+      input.value = '';
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      input.focus();
+    }
+
+    async function submitQuickProvider() {
+      hideError();
+      const identifier = document.getElementById('quick-input').value.trim();
+      const btn = document.getElementById('quick-go-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const r = await fetch('/api/social-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: activeProvider, identifier })
+        });
+        const d = await r.json();
+        if (r.ok) {
+          window.location.href = '/home-dashboard/HomeDashboard.html';
+        } else {
+          showError(d.error || 'Sign-in failed.');
+        }
+      } catch (e) {
+        showError('Cannot reach Flask server. Make sure python app.py is running.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Continue →';
+      }
+    }
+
+    // Phone OTP vs Manual Password Tabs
+    function switchLoginType(type) {
+      hideError();
+      const isOtp = type === 'otp';
+      document.getElementById('otp-section').classList.toggle('hidden', !isOtp);
+      document.getElementById('otp-section').classList.toggle('flex', isOtp);
+      document.getElementById('manual-section').classList.toggle('hidden', isOtp);
+      document.getElementById('manual-section').classList.toggle('flex', !isOtp);
+      document.getElementById('mode-otp').className = isOtp
+        ? 'py-1.5 rounded-full text-xs font-bold bg-g text-white transition cursor-pointer'
+        : 'py-1.5 rounded-full text-xs font-bold text-black/65 transition cursor-pointer';
+      document.getElementById('mode-manual').className = !isOtp
+        ? 'py-1.5 rounded-full text-xs font-bold bg-g text-white transition cursor-pointer'
+        : 'py-1.5 rounded-full text-xs font-bold text-black/65 transition cursor-pointer';
+    }
+
+    let currentOtpToken = '';
+    async function requestOtp() {
+      hideError();
+      const identifier = document.getElementById('otp-identifier').value.trim();
+      const dial_code = document.getElementById('country-select').value;
+      if (!identifier) return showError('Please enter your phone number first.');
+
+      const btn = document.getElementById('send-otp-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const r = await fetch('/api/otp/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel: 'phone', identifier, dial_code })
+        });
+        const d = await r.json();
+        if (!r.ok) return showError(d.error || 'Could not send OTP.');
+
+        currentOtpToken = d.otp_token;
+        document.getElementById('otp-status-text').textContent = d.message;
+        document.getElementById('otp-code-display').textContent = d.demo_otp;
+        document.getElementById('otp-banner').classList.remove('hidden');
+        document.getElementById('otp-verify-box').classList.remove('hidden');
+        document.getElementById('otp-verify-box').classList.add('flex');
+        document.getElementById('otp-input').value = d.demo_otp;
+      } catch (e) {
+        showError('Cannot reach Flask server. Make sure python app.py is running.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend OTP';
+      }
+    }
+
+    async function verifyOtp() {
+      hideError();
+      const otp = document.getElementById('otp-input').value.trim();
+      if (!currentOtpToken) return showError('Click Get OTP first.');
+      const r = await fetch('/api/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ otp, otp_token: currentOtpToken })
+      });
+      const d = await r.json();
+      if (r.ok) window.location.href = '/home-dashboard/HomeDashboard.html';
+      else showError(d.error || 'OTP verification failed.');
+    }
+
+    // Manual Email + Password
+    let manualMode = 'login';
+    function setManualSub(m) {
+      manualMode = m;
+      hideError();
+      const isLogin = m === 'login';
+      document.getElementById('manual-cta').textContent = isLogin ? 'Sign In with Email' : 'Create Account';
+      document.getElementById('sub-signin').className = isLogin ? 'px-3 py-1 rounded-full bg-lime text-ink cursor-pointer' : 'px-3 py-1 rounded-full bg-ivory text-black/65 cursor-pointer';
+      document.getElementById('sub-signup').className = !isLogin ? 'px-3 py-1 rounded-full bg-lime text-ink cursor-pointer' : 'px-3 py-1 rounded-full bg-ivory text-black/65 cursor-pointer';
+      document.getElementById('name-wrap').classList.toggle('hidden', isLogin);
+    }
+
+    document.getElementById('manual-section').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const full_name = document.getElementById('full_name').value.trim();
+
+      if (!email.includes('@')) return showError('Enter a valid email address.');
+      if (password.length < 8) return showError('Password must be at least 8 characters.');
+
+      const r = await fetch('/api/' + (manualMode === 'login' ? 'login' : 'register'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, full_name })
+      });
+      const d = await r.json();
+      if (r.ok) window.location.href = '/home-dashboard/HomeDashboard.html';
+      else showError(d.error || 'Authentication failed.');
+    });
+  </script>
+</body>
+</html>
