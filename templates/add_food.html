@@ -1,1 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EXPIRYWISE — Add Food Item</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { g: '#006837', lime: '#C2F275', org: '#FF963D', ivory: '#F8FAF5', ink: '#202923', red: '#BA1A1A' },
+          fontFamily: { sans: ['"Instrument Sans"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { background: radial-gradient(circle at 20% 20%, #eef9df 0%, #F8FAF5 48%, #e4f3d3 100%); }
+    .food-stage { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .food-3d { position: absolute; user-select: none; opacity: 0.6; filter: drop-shadow(0 18px 20px rgba(20, 45, 30, 0.16)); animation: drift3d 9s ease-in-out infinite alternate; }
+    @keyframes drift3d { 0% { transform: translateY(0) rotate(-8deg); } 100% { transform: translateY(-20px) rotate(10deg); } }
+  </style>
+</head>
+<body class="text-ink font-sans min-h-screen relative overflow-x-hidden">
+  <div id="food-stage" class="food-stage" aria-hidden="true"></div>
 
+  <div class="relative z-10 max-w-[400px] mx-auto p-5 pb-28 flex flex-col gap-4">
+    <a href="/home-dashboard/HomeDashboard.html" class="text-g font-semibold text-sm">← Back to Dashboard</a>
+    <h1 class="text-2xl font-bold">Add Food Item</h1>
+
+    <form id="add-form" class="bg-white/90 backdrop-blur-md rounded-3xl p-5 border border-white shadow-xs flex flex-col gap-3.5">
+      <div>
+        <label class="text-xs font-semibold text-black/70">Product Name *</label>
+        <input id="product_name" required placeholder="e.g., Fresh Paneer / Brown Bread" class="w-full mt-1 rounded-xl border-black/20 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-xs font-semibold text-black/70">Category</label>
+          <select id="category" class="w-full mt-1 rounded-xl border-black/20 text-sm">
+            <option value="dairy">Dairy</option>
+            <option value="produce">Produce</option>
+            <option value="meat">Meat</option>
+            <option value="seafood">Seafood</option>
+            <option value="bakery">Bakery</option>
+            <option value="snacks">Snacks</option>
+            <option value="pantry" selected>Pantry</option>
+            <option value="beverage">Beverage</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-black/70">Storage</label>
+          <select id="storage_location" class="w-full mt-1 rounded-xl border-black/20 text-sm">
+            <option>Fridge</option>
+            <option>Freezer</option>
+            <option selected>Pantry</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-xs font-semibold text-black/70">Quantity</label>
+          <input id="quantity" type="number" step="0.1" value="1" class="w-full mt-1 rounded-xl border-black/20 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-black/70">Unit</label>
+          <input id="unit" value="pcs" placeholder="pcs, kg, L" class="w-full mt-1 rounded-xl border-black/20 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-black/70">Expiry Date *</label>
+        <input id="expiry_date" type="date" required class="w-full mt-1 rounded-xl border-black/20 text-sm">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-black/70">Ingredients (optional)</label>
+        <textarea id="ingredients" rows="2" placeholder="e.g., Milk, peanuts, wheat flour" class="w-full mt-1 rounded-xl border-black/20 text-sm"></textarea>
+      </div>
+      <p id="err" class="hidden text-xs font-semibold text-red bg-red/10 px-3 py-2 rounded-xl"></p>
+      <button type="submit" class="w-full rounded-full bg-g text-white py-3.5 font-semibold text-sm mt-1">Save Food Item</button>
+    </form>
+  </div>
+
+  <nav class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur border-t border-black/10">
+    <div class="max-w-[400px] mx-auto grid grid-cols-4 py-2.5 text-center text-xs font-semibold">
+      <a href="/home-dashboard/HomeDashboard.html" class="text-black/60 flex flex-col items-center gap-0.5"><span>🏠</span><span>Home</span></a>
+      <a href="/barcode-scanner/BarcodeScanner.html" class="text-black/60 flex flex-col items-center gap-0.5"><span>📷</span><span>Scan</span></a>
+      <a href="/food-inventory/FoodInventory.html" class="text-black/60 flex flex-col items-center gap-0.5"><span>🧺</span><span>Inventory</span></a>
+      <a href="/profile-settings/ProfileSettings.html" class="text-black/60 flex flex-col items-center gap-0.5"><span>👤</span><span>Profile</span></a>
+    </div>
+  </nav>
+
+  <script>
+    [{ e: '🥕', t: '10%', l: '4%', s: '125px' }, { e: '🍊', t: '16%', l: '76%', s: '125px' }, { e: '🥑', t: '66%', l: '3%', s: '130px' }, { e: '🥨', t: '70%', l: '75%', s: '120px' }]
+      .forEach((b, i) => {
+        const el = document.createElement('div');
+        el.className = 'food-3d'; el.textContent = b.e;
+        el.style.top = b.t; el.style.left = b.l; el.style.fontSize = b.s; el.style.animationDelay = (-i * 1.2) + 's';
+        document.getElementById('food-stage').appendChild(el);
+      });
+
+    document.getElementById('add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/food', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          product_name: document.getElementById('product_name').value,
+          category: document.getElementById('category').value,
+          storage_location: document.getElementById('storage_location').value,
+          quantity: parseFloat(document.getElementById('quantity').value) || 1,
+          unit: document.getElementById('unit').value || 'pcs',
+          expiry_date: document.getElementById('expiry_date').value,
+          ingredients: document.getElementById('ingredients').value
+        })
+      });
+      if (r.status === 401) { window.location.href = '/'; return; }
+      const d = await r.json();
+      if (r.ok) window.location.href = '/food-inventory/FoodInventory.html';
+      else { const err = document.getElementById('err'); err.textContent = d.error || 'Save failed'; err.classList.remove('hidden'); }
+    });
+  </script>
+</body>
+</html>
