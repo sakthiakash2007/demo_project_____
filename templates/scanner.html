@@ -1,1 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>EXPIRYWISE — Food Safety Scanner</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { g: '#006837', lime: '#C2F275', org: '#FF963D', ivory: '#F8FAF5', ink: '#202923', red: '#BA1A1A' },
+          fontFamily: { sans: ['"Instrument Sans"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+  <style>
+    body { background: radial-gradient(circle at 20% 20%, #eef9df 0%, #F8FAF5 48%, #e4f3d3 100%); }
+    .food-stage { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .food-3d { position: absolute; user-select: none; opacity: 0.55; filter: drop-shadow(0 18px 20px rgba(20, 45, 30, 0.16)); animation: drift3d 9s ease-in-out infinite alternate; }
+    @keyframes drift3d { 0% { transform: translateY(0) rotate(-8deg) scale(0.96); } 100% { transform: translateY(-22px) rotate(10deg) scale(1.04); } }
+  </style>
+</head>
+<body class="text-ink font-sans min-h-screen relative overflow-x-hidden">
+  <div id="food-stage" class="food-stage" aria-hidden="true"></div>
 
+  <div class="relative z-10 max-w-[405px] mx-auto p-5 pb-28 flex flex-col gap-4">
+    <a href="/home-dashboard/HomeDashboard.html" class="text-g font-semibold text-sm">← Back to Home</a>
+    <h1 class="text-2xl font-bold">Scan Food &amp; Check Diseases</h1>
+
+    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 border border-white shadow-xs flex flex-col gap-3">
+      <h2 class="font-semibold">1. Scan barcode (auto-fills product &amp; ingredients)</h2>
+      <div id="reader" class="rounded-2xl overflow-hidden"></div>
+      <button onclick="startScan()" class="rounded-full bg-g text-white py-3 font-semibold">Start camera</button>
+      <p id="msg1" class="text-sm text-black/65"></p>
+    </div>
+
+    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 border border-white shadow-xs flex flex-col gap-3">
+      <h2 class="font-semibold">2. Scan expiry date from label photo</h2>
+      <input type="file" accept="image/*" capture="environment" onchange="readExpiry(this.files[0])" class="text-sm">
+      <p id="msg2" class="text-sm text-black/65"></p>
+      <div id="dates" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 border border-white shadow-xs flex flex-col gap-3">
+      <h2 class="font-semibold">3. Confirm food details</h2>
+      <input id="name" placeholder="Product name (e.g., Milk / Chicken / Chips)" class="rounded-xl border-black/20">
+      <select id="category" class="rounded-xl border-black/20">
+        <option value="dairy">Dairy (Milk, Cheese, Yogurt)</option>
+        <option value="produce">Produce (Fruits &amp; Vegetables)</option>
+        <option value="meat">Meat &amp; Poultry</option>
+        <option value="seafood">Seafood &amp; Fish</option>
+        <option value="bakery">Bakery &amp; Bread</option>
+        <option value="snacks">Snacks &amp; Chips</option>
+        <option value="pantry" selected>Pantry &amp; Canned</option>
+        <option value="beverage">Beverages &amp; Juice</option>
+      </select>
+      <label class="text-sm font-semibold">Expiry date *</label>
+      <input id="expiry" type="date" class="rounded-xl border-black/20">
+      <select id="storage" class="rounded-xl border-black/20">
+        <option>Fridge</option>
+        <option>Freezer</option>
+        <option>Pantry</option>
+      </select>
+      <textarea id="ingredients" rows="3" placeholder="Ingredients (auto-filled from barcode, or type/paste from label)" class="rounded-xl border-black/20 text-sm"></textarea>
+      <button onclick="analyze()" class="rounded-full bg-org text-ink py-3.5 font-bold shadow-xs">Check Expiry &amp; Diseases</button>
+    </div>
+
+    <div id="result" class="hidden flex flex-col gap-3"></div>
+    <button id="saveBtn" onclick="save()" class="hidden rounded-full bg-g text-white py-3.5 font-semibold shadow-sm">Save to Inventory</button>
+    <p id="saveMsg" class="text-sm font-semibold text-g"></p>
+  </div>
+
+  <nav class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur border-t border-black/10">
+    <div class="max-w-[405px] mx-auto grid grid-cols-4 py-2.5 text-center text-xs font-semibold">
+      <a href="/home-dashboard/HomeDashboard.html" class="text-black/60 flex flex-col items-center gap-0.5"><span>🏠</span><span>Home</span></a>
+      <a href="/barcode-scanner/BarcodeScanner.html" class="text-g flex flex-col items-center gap-0.5"><span>📷</span><span>Scan</span></a>
+      <a href="/food-inventory/FoodInventory.html" class="text-black/60 flex flex-col items-center gap-0.5"><span>🧺</span><span>Inventory</span></a>
+      <a href="/profile-settings/ProfileSettings.html" class="text-black/60 flex flex-col items-center gap-0.5"><span>👤</span><span>Profile</span></a>
+    </div>
+  </nav>
+
+  <script>
+    [{ e: '🥑', t: '8%', l: '4%', s: '120px' }, { e: '🥦', t: '18%', l: '78%', s: '125px' }, { e: '🍎', t: '55%', l: '3%', s: '120px' }, { e: '🥐', t: '72%', l: '76%', s: '120px' }]
+      .forEach((b, i) => {
+        const el = document.createElement('div');
+        el.className = 'food-3d'; el.textContent = b.e;
+        el.style.top = b.t; el.style.left = b.l; el.style.fontSize = b.s; el.style.animationDelay = (-i * 1.4) + 's';
+        document.getElementById('food-stage').appendChild(el);
+      });
+
+    let barcode = null, allergenTags = [], scanner = null;
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const iso = d => `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+
+    function startScan() {
+      scanner = new Html5Qrcode("reader");
+      scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 120 } }, async code => {
+        await scanner.stop();
+        scanner.clear();
+        $('msg1').textContent = "Barcode read: " + code + ". Looking up product...";
+        lookup(code);
+      }).catch(e => $('msg1').textContent = "Camera unavailable (" + e + "). Enter details below.");
+    }
+
+    async function lookup(code) {
+      const r = await fetch('/api/scan/barcode/' + code);
+      const d = await r.json();
+      barcode = code;
+      if (!d.found) { $('msg1').textContent = (d.error || "Not found") + " Please enter manually."; return; }
+      $('name').value = [d.brand, d.product_name].filter(Boolean).join(' ');
+      $('category').value = d.category;
+      $('ingredients').value = d.ingredients || '';
+      allergenTags = d.allergen_tags || [];
+      $('msg1').textContent = "Product identified! Now scan or pick the expiry date.";
+    }
+
+    const MON = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+    function findDates(text) {
+      const out = [], t = text.replace(/\s+/g, ' ');
+      let m, re = /\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/g;
+      while ((m = re.exec(t))) out.push({ d: +m[1], m: +m[2], y: m[3].length == 2 ? 2000 + +m[3] : +m[3] });
+      re = /\b(\d{1,2})\s?([A-Za-z]{3})[a-z]*\.?,?\s?(\d{2,4})\b/g;
+      while ((m = re.exec(t))) if (MON[m[2].toLowerCase()]) out.push({ d: +m[1], m: MON[m[2].toLowerCase()], y: m[3].length == 2 ? 2000 + +m[3] : +m[3] });
+      re = /\b([A-Za-z]{3})[a-z]*\.?\s?(\d{4})\b/g;
+      while ((m = re.exec(t))) if (MON[m[1].toLowerCase()]) out.push({ d: new Date(+m[2], MON[m[1].toLowerCase()], 0).getDate(), m: MON[m[1].toLowerCase()], y: +m[2] });
+      return out.filter(x => x.m >= 1 && x.m <= 12 && x.d >= 1 && x.d <= 31 && x.y >= 2020 && x.y <= 2040)
+                .filter((x, i, a) => a.findIndex(y => iso(y) == iso(x)) == i)
+                .sort((a, b) => iso(a).localeCompare(iso(b)));
+    }
+
+    async function readExpiry(file) {
+      if (!file) return;
+      $('msg2').textContent = "Reading expiry date from photo...";
+      try {
+        const { data } = await Tesseract.recognize(file, 'eng');
+        const ds = findDates(data.text);
+        if (!ds.length) { $('msg2').textContent = "No date detected. Please select the expiry date manually."; return; }
+        $('msg2').textContent = "Tap the detected EXPIRY date:";
+        $('dates').innerHTML = ds.map(d => `<button type="button" class="px-3 py-1 rounded-full bg-lime font-semibold text-sm" onclick="$('expiry').value='${iso(d)}'">${iso(d)}</button>`).join('');
+      } catch (e) { $('msg2').textContent = "OCR failed: " + e.message; }
+    }
+
+    async function analyze() {
+      if (!$('expiry').value) { alert("Please choose or scan an expiry date first."); return; }
+      const today = new Date();
+      const t = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const r = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: $('category').value,
+          expiry_date: $('expiry').value,
+          ingredients: $('ingredients').value,
+          allergen_tags: allergenTags,
+          storage_location: $('storage').value,
+          today: t
+        })
+      });
+      if (r.status === 401) { location.href = '/'; return; }
+      const a = await r.json();
+      const isExpired = a.risk_level === 'high';
+      const col = { high: 'bg-red/15 text-red border border-red/30', medium: 'bg-org/25 border border-org/40', low: 'bg-lime/60 border border-g/20' }[a.risk_level];
+      const al = a.allergy_check;
+
+      $('result').innerHTML = `
+        <div class="rounded-2xl p-4 ${col}">
+          <p class="text-xs font-bold uppercase tracking-wider">1. Expiry Status</p>
+          <p class="text-sm font-semibold mt-1">${esc(a.expiry_message)}</p>
+        </div>
+
+        <div class="rounded-2xl p-4 ${isExpired ? 'bg-red text-white shadow-md' : 'bg-white/95 border border-black/10'}">
+          <p class="text-xs font-bold uppercase tracking-wider ${isExpired ? 'text-lime' : 'text-red'}">
+            2. ${isExpired ? '⚠ Diseases You Could Face If You Consume This Expired Food' : 'Diseases & Contamination Risks If Spoiled'}
+          </p>
+          <p class="text-sm font-bold mt-1.5">Diseases &amp; Illnesses: ${esc(a.disease_awareness.possible_illness)}</p>
+          <p class="text-sm mt-1"><b>Harmful Germs / Toxins:</b> ${esc(a.disease_awareness.possible_hazards_if_spoiled.join(', '))}</p>
+          <p class="text-sm mt-1"><b>Spoilage Warning Signs:</b> ${esc(a.disease_awareness.warning_signs)}</p>
+          <p class="text-xs mt-2 ${isExpired ? 'text-white/85' : 'text-black/60'}">${esc(a.disease_awareness.note)}</p>
+        </div>
+
+        ${al.warning ? `<div class="rounded-2xl p-4 bg-red text-white font-bold shadow-sm">⚠ ALLERGY WARNING: Contains ${esc(al.your_allergens_found.join(', '))}!</div>` : ''}
+
+        <div class="rounded-2xl p-4 bg-white/95 border border-black/10">
+          <p class="text-xs font-bold uppercase tracking-wider text-g">3. Storage Guidance</p>
+          <p class="text-sm mt-1">${esc(a.storage_guidance)}</p>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white/95 border border-black/10">
+          <p class="text-xs font-bold uppercase tracking-wider text-g">4. Allergy Checker</p>
+          <p class="text-sm mt-1">${al.detected.length ? 'Allergens found in ingredients: <b>' + esc(al.detected.join(', ')) + '</b>' : 'No major allergens detected from ingredient text. Always verify pack label.'}</p>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-white/95 border border-black/10">
+          <p class="text-xs font-bold uppercase tracking-wider text-g">5. Ingredient Explanations</p>
+          ${a.ingredient_explanations.length ? a.ingredient_explanations.map(i => `<p class="text-sm mt-1"><b>${esc(i.ingredient)}:</b> ${esc(i.meaning)}</p>`).join('') : '<p class="text-sm mt-1">No chemical additives or preservatives flagged.</p>'}
+        </div>`;
+      $('result').classList.remove('hidden');
+      $('saveBtn').classList.remove('hidden');
+    }
+
+    async function save() {
+      const r = await fetch('/api/food', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          product_name: $('name').value || 'Scanned Food Item',
+          category: $('category').value,
+          expiry_date: $('expiry').value,
+          storage_location: $('storage').value,
+          barcode,
+          ingredients: $('ingredients').value
+        })
+      });
+      const d = await r.json();
+      $('saveMsg').textContent = r.ok ? "Saved to your inventory ✓" : (d.error || "Save failed");
+    }
+  </script>
+</body>
+</html>
