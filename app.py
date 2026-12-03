@@ -416,6 +416,33 @@ def analyze():
 
 with app.app_context():
     db.create_all()
+@app.get("/manifest.json")
+def manifest():
+    return jsonify({
+        "name": "EXPIRYWISE — Food Expiry & Safety",
+        "short_name": "EXPIRYWISE",
+        "description": "Smart food expiry scanner, disease awareness, allergen checker, and storage guide.",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#F8FAF5",
+        "theme_color": "#006837",
+        "icons": [
+            {
+                "src": "https://cdn-icons-png.flaticon.com/512/3081/3081840.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable"
+            }
+        ]
+    })
+
+
+@app.get("/sw.js")
+def service_worker():
+    return app.response_class(
+        "self.addEventListener('fetch', function(e) {});",
+        mimetype="application/javascript"
+    )
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
