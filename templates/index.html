@@ -1,1 +1,96 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpiryWise - Smart Food Expiry & Safety Tracker</title>
+    <meta name="theme-color" content="#006837">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #F8FAF5;
+            color: #1F2937;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+        .card {
+            background: #FFFFFF;
+            max-width: 440px;
+            width: 100%;
+            padding: 36px 28px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 104, 55, 0.08);
+            border: 1px solid #E5EDE6;
+        }
+        .badge {
+            display: inline-block;
+            background: #E6F4EC;
+            color: #006837;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+        h1 {
+            color: #006837;
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+        p {
+            color: #4B5563;
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 28px;
+        }
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        a.btn {
+            display: block;
+            text-decoration: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: opacity 0.2s ease;
+        }
+        a.btn:hover {
+            opacity: 0.92;
+        }
+        .btn-primary {
+            background-color: #006837;
+            color: #FFFFFF;
+        }
+        .btn-secondary {
+            background-color: #F0F5F1;
+            color: #006837;
+            border: 1px solid #C6DFCE;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <span class="badge">Smart Kitchen & Food Safety</span>
+        <h1>ExpiryWise</h1>
+        <p>Track pantry expiry dates, scan food items, and reduce household waste with timely alerts.</p>
+        <div class="btn-group">
+            <a href="/login" class="btn btn-primary">Get Started / Login</a>
+            <a href="/dashboard" class="btn btn-secondary">Go to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
